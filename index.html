@@ -1102,6 +1102,14 @@ const bookColor=b=>BOOKCOLS[hashNum(b.id+(b.title||''))%BOOKCOLS.length];
 const genreLabel=b=>b.genre==='기타'&&b.genreOther?b.genreOther:b.genre;
 const genreIcon=b=>{const g=GENRES.find(x=>x[0]===b.genre);return g?g[1]:(b.sticker||'📖')};
 const clean=s=>String(s||'').trim().replace(/\s+/g,' ');
+// true when a text is only the same letter(s) over and over: ㅋㅋㅋㅋ, 아아아, ....., 재밌다재밌다재밌다재밌다
+function onlyRepeats(t){
+  const s=Array.from(String(t||'').normalize('NFC').replace(/\s/g,''));if(!s.length)return false;
+  const L=s.filter(c=>/[\p{L}\p{N}]/u.test(c)).join('');
+  if(!L)return s.length>=3&&!/\p{Extended_Pictographic}/u.test(s.join(''));
+  if(/^(.)\1{2,}$/u.test(L)||/^(.{2,10}?)\1{3,}.{0,9}$/u.test(L))return true;
+  const run=(L.match(/(.)\1{4,}/gu)||[]).reduce((a,x)=>a+x.length,0),rest=L.length-run;
+  return run>0&&(rest<=2||run>=rest*4)}
 
 // SHA-256 (pure JS, UTF-8)
 const SHA_K=(()=>{const k=[];let n=2,c=0;const isP=x=>{for(let i=2;i*i<=x;i++)if(x%i===0)return false;return true};while(c<64){if(isP(n)){k.push((Math.cbrt(n)%1)*4294967296|0);c++}n++}return k})();
@@ -2138,6 +2146,8 @@ function record(edit){
   const draft=!edit&&store.get(dkeyDraft);
   const f=edit?{...edit}:Object.assign({title:'',date:today(),stars:0,feelEmoji:'',feeling:'',genre:'',genreOther:'',drawing:'',deco:'',shared:true},draft||{});
   if(f.shared===undefined)f.shared=true;
+  // a draft from another day starts at today again, unless the kid chose a date
+  if(!edit&&!['yday','pick'].includes(f.dmode)){f.dmode='today';f.date=today()}
   if(!edit&&S.prefill){f.title=S.prefill.title;S.prefill=null}
   app.className='form';
   const dateMode=f.date===today()?'today':f.date===yesterday()?'yday':'pick';
@@ -2177,13 +2187,13 @@ function record(edit){
   // draft autosave (text fields and choices; not the sketch)
   let dT;const saveDraft=()=>{if(edit)return;clearTimeout(dT);dT=setTimeout(()=>{
     if(S.screen!=='record'||!$('#title'))return;
-    store.set(dkeyDraft,{title:$('#title').value,date:f.date,stars:f.stars,feelEmoji:f.feelEmoji,feeling:$('#feeling').value,genre:f.genre,genreOther:$('#genreOther').value,deco:f.deco,shared:f.shared})},400)};
+    store.set(dkeyDraft,{title:$('#title').value,date:f.date,dmode:f.dmode,stars:f.stars,feelEmoji:f.feelEmoji,feeling:$('#feeling').value,genre:f.genre,genreOther:$('#genreOther').value,deco:f.deco,shared:f.shared})},400)};
   app.addEventListener('input',saveDraft);app.addEventListener('click',saveDraft);
   S.unsubs.push(()=>{clearTimeout(dT);app.removeEventListener('input',saveDraft);app.removeEventListener('click',saveDraft)});
   // date chips
   const dBtns=app.querySelectorAll('#dates .chip');
   const paintDates=m=>{dBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===m));$('#date').hidden=m!=='pick'};
-  dBtns.forEach(b=>b.onclick=()=>{const m=b.dataset.d;if(m==='today')f.date=today();if(m==='yday')f.date=yesterday();$('#date').value=f.date;paintDates(m);if(m==='pick')$('#date').focus()});
+  dBtns.forEach(b=>b.onclick=()=>{const m=b.dataset.d;f.dmode=m;if(m==='today')f.date=today();if(m==='yday')f.date=yesterday();$('#date').value=f.date;paintDates(m);if(m==='pick')$('#date').focus()});
   $('#date').onchange=()=>{f.date=$('#date').value||today()};paintDates(dateMode);
   // stars, chips
   const starBtns=app.querySelectorAll('#stars button');
@@ -2222,8 +2232,11 @@ function record(edit){
   $('#save').onclick=async()=>{
     const err=$('#err');f.title=clean($('#title').value);f.feeling=ta.value.trim();
     if(!f.title){err.textContent='책 제목을 입력하세요.';$('#title').focus();$('#title').scrollIntoView({block:'center'});return}
+    if(onlyRepeats(f.title)){err.textContent='같은 글자만 반복되어 있어요. 책 제목을 정확히 써 주세요.';$('#title').focus();$('#title').scrollIntoView({block:'center'});toast(err.textContent);return}
+    if(onlyRepeats(f.feeling)){err.textContent='같은 글자만 반복되어 있어요. 어떤 점이 기억에 남았는지 한 문장만 써 볼까요?';ta.focus();ta.scrollIntoView({block:'center'});toast(err.textContent);return}
     if(!f.stars){err.textContent='별점을 골라 주세요.';$('#stars').scrollIntoView({block:'center'});return}
     if(!S.db){err.textContent='책마을에 연결되지 않았어요.';return}
+    if(f.dmode==='today')f.date=today(); // the form may have stayed open past midnight
     const btn=$('#save');btn.disabled=true;btn.textContent='꽂는 중…';
     const g=GENRES.find(x=>x[0]===f.genre);
     const body={title:f.title,date:f.date||today(),stars:f.stars,feelEmoji:f.feelEmoji,feeling:f.feeling,genre:f.genre,
@@ -2592,6 +2605,18 @@ async function importFamily(code,pin,pid){
 const _go=go;
 // entering the shell (login or restore) counts a visit once per day
 go=function(screen,arg){if(screen!=='shell'&&screen!=='record'&&S.shellUnsubs.length&&!S.kid)clearShell();_go(screen,arg);if(screen==='shell')touchLogin().then(()=>{drawHead();if(S.tab==='badges')drawTab()})};
+// the app left open past midnight: count the new day's visit when the kid comes back to it
+let dayBusy=false;
+async function newDayVisit(){
+  const k=S.kid;if(dayBusy||!k||!S.db||S.screen!=='shell'||document.visibilityState==='hidden'||k.lastLogin===today())return;
+  dayBusy=true;
+  try{const s=await S.db.doc('kids/'+k.id).get(); // another device may have counted visits meanwhile
+    if(s.exists&&S.kid===k){const d=s.data();['lastLogin','loginCount','loginStreak','bestLoginStreak'].forEach(x=>{if(d[x]!==undefined)k[x]=d[x]});
+      await touchLogin();if(S.screen==='shell'){drawHead();if(S.tab==='badges')drawTab();whenFree(checkNewBadges)}}
+  }catch(e){}
+  dayBusy=false;
+}
+document.addEventListener('visibilitychange',newDayVisit);addEventListener('pageshow',newDayVisit);document.addEventListener('click',newDayVisit);
 home();
 (async()=>{
   const use=window.claude&&window.claude.use?n=>window.claude.use(n):async()=>null;
