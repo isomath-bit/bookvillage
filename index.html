@@ -1294,6 +1294,9 @@ async function townStats(){
   const el=$('#town');if(!el)return;
   if(!S.db){if(S.ready)el.innerHTML='';return}
   try{
+    // the front door only needs two numbers; a server older than v13 has no 'stats', so count from sync there
+    const st=S.backend==='sheets'?await S.db.call({op:'stats'}).catch(e=>{if(e.code==='invalid_argument')return null;throw e}):null;
+    if(st){const e2=$('#town');if(e2&&S.screen==='home')e2.innerHTML=`<span class="pill">🏘️ 주민 ${+st.kids||0}명</span><span class="pill">📚 함께 읽은 책 ${+st.books||0}권</span>`;return}
     const ks=await S.db.collection('kids').get();
     const counts=await Promise.all(ks.docs.slice(0,MAXFRIENDS).map(d=>S.db.collection('kids/'+d.id+'/books').get().then(s=>s.size).catch(()=>0)));
     const el2=$('#town');if(!el2||S.screen!=='home')return;
@@ -2490,28 +2493,36 @@ function delFamily(f,kids){
 // Same doc/collection calls as the other backends. Reads come from one cached "sync" of the whole village, refreshed every 20 s
 // and right after each write; passwords are checked on the server and never sent to the page.
 function saveTokens(){store.set('tokens',{kid:S.tokens.kid||null,fam:S.tokens.fam||null})}
+// the server no longer accepts this login (for example the account was deleted): back to the front door
+function loginExpired(){if(!['shell','record','parentHome','admin'].includes(S.screen))return;
+  store.del('session');S.tokens={};saveTokens();clearShell();S.kid=null;go('home');toast('다시 로그인해 주세요')}
 function makeSheetsDb(){
   // Inside Apps Script the page talks to Code.gs with google.script.run; the app-like website (책마을 앱) posts to the /exec address in config.js.
   const done=(r,res,rej)=>{let o;try{o=JSON.parse(r)}catch(e){return rej({code:'unavailable'})}if(o&&o.error)rej(o);else res(o)};
   const call=req=>new Promise((res,rej)=>{const body=JSON.stringify(Object.assign({},req,{tokens:S.tokens}));
     if(window.google&&google.script&&google.script.run)google.script.run.withSuccessHandler(r=>done(r,res,rej)).withFailureHandler(e=>rej({code:'unavailable',message:String(e&&e.message||e)})).api(body);
     else fetch(window.BOOK_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,redirect:'follow'}).then(r=>r.text()).then(r=>done(r,res,rej),e=>rej({code:'unavailable',message:String(e&&e.message||e)}))});
-  const C={kids:{},books:{},fams:{},draw:{},cheers:{},links:{},recs:{},ready:false,at:0};
-  const listeners=new Set();let syncing=null,timer=null;
+  const C={kids:{},books:{},fams:{},draw:{},cheers:{},links:{},recs:{},ready:false,at:0,who:''};
+  // what the server sends depends on who is logged in, so a copy fetched for someone else is never used
+  const who=()=>JSON.stringify([S.tokens.kid||'',S.tokens.fam||'',S.tokens.admin||'']),fresh=()=>C.ready&&C.who===who();
+  const listeners=new Set();let syncing=null,syncWho='',timer=null;
   const notify=()=>listeners.forEach(l=>{try{l()}catch(e){}});
   function sync(){
-    if(syncing)return syncing;
-    syncing=call({op:'sync'}).then(r=>{
+    const w=who();if(syncing&&syncWho===w)return syncing;
+    syncWho=w;
+    const job=call({op:'sync'}).then(r=>{
+      if(w!==who())return; // someone else logged in meanwhile
+      if(C.who!==w){C.who=w;C.draw={}}
       C.kids={};(r.kids||[]).forEach(k=>C.kids[k.id]=k);
       C.books={};(r.books||[]).forEach(b=>{(C.books[b.kidId]||(C.books[b.kidId]={}))[b.id]=b});
       C.fams={};(r.families||[]).forEach(f=>C.fams[f.id]=f);
       C.cheers={};(r.cheers||[]).forEach(c=>C.cheers[c.id]=c);
       C.links={};(r.links||[]).forEach(c=>C.links[c.id]=c);C.recs={};(r.recs||[]).forEach(c=>C.recs[c.id]=c);
       C.ready=true;C.at=Date.now();notify();loadDrawings();
-    }).catch(()=>{}).then(()=>{syncing=null});
-    return syncing;
+    }).catch(e=>{if(e&&e.code==='auth'&&w===who())loginExpired()}).then(()=>{if(syncing===job)syncing=null});
+    return syncing=job;
   }
-  const ensure=()=>C.ready&&Date.now()-C.at<4000?Promise.resolve():sync();
+  const ensure=()=>fresh()&&Date.now()-C.at<4000?Promise.resolve():sync();
   function loadDrawings(){
     const need=[];for(const m of Object.values(C.books))for(const b of Object.values(m))if(b.hasDrawing&&!(b.id in C.draw))need.push(b.id);
     if(!need.length)return;const ids=need.slice(0,20);ids.forEach(id=>C.draw[id]=null);
@@ -2559,18 +2570,18 @@ function makeSheetsDb(){
       set:data=>call({op:'set',path,data}).then(r=>{if(r.token){if(p[0]==='kids')S.tokens.kid=r.token;if(p[0]==='families')S.tokens.fam=r.token;saveTokens()}localSet(path,data,false)}),
       update:data=>call({op:'update',path,data}).then(()=>localSet(path,data,true)),
       delete:()=>call({op:'delete',path}).then(()=>localDel(path)),
-      onSnapshot(next){const l=()=>{if(!C.ready)return;const p2=parts(path);let d=null;
+      onSnapshot(next){const l=()=>{if(!fresh())return;const p2=parts(path);let d=null;
         if(p2[0]==='kids'&&p2.length===2)d=C.kids[p2[1]]||null;else if(p2[0]==='families')d=C.fams[p2[1]]||null;else if(p2[2]==='books'){const b=(C.books[p2[1]]||{})[p2[3]];d=b?withDraw(b):null}
-        next(snapDoc(p[p.length-1],d))};listeners.add(l);startPolling();C.ready?setTimeout(l,0):sync();return()=>listeners.delete(l)},
+        next(snapDoc(p[p.length-1],d))};listeners.add(l);startPolling();fresh()?setTimeout(l,0):sync();return()=>listeners.delete(l)},
       collection:c=>coll(path+'/'+c)};
   }
   function coll(path,filters=[]){
     const q={path,doc:id=>doc(path+'/'+(id||rid(20))),where:(f,o,v)=>coll(path,filters.concat([[f,o,v]])),orderBy:()=>q,limit:()=>q,
       add:data=>{const d=q.doc();return d.set(data).then(()=>d)},
       get:()=>ensure().then(()=>qsnap(listFor(path,filters))),
-      onSnapshot(next){let last=null;const l=()=>{if(!C.ready)return;const s=qsnap(listFor(path,filters));
+      onSnapshot(next){let last=null;const l=()=>{if(!fresh())return;const s=qsnap(listFor(path,filters));
           const key=JSON.stringify(s.docs.map(d=>[d.id,d.data()]));if(key===last)return;last=key;next(s)};
-        listeners.add(l);startPolling();C.ready?setTimeout(l,0):sync();return()=>listeners.delete(l)}};
+        listeners.add(l);startPolling();fresh()?setTimeout(l,0):sync();return()=>listeners.delete(l)}};
     return q;
   }
   return {doc,collection:p=>coll(p),call,sync};
