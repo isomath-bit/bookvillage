@@ -985,6 +985,37 @@ body.sc-dark .ladder{color:#F0DFC8}
 .mstats div{align-items:center;text-align:center}
 .wz[class*=" t-"] .wz-hint{margin-inline:62px}
 .friend small{white-space:nowrap}
+/* 독서 달력: 이번 주 줄 + 한 달 달력 */
+.calweek{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;background:var(--cream);border:3px solid var(--edge);box-shadow:var(--shadow);border-radius:24px;padding:12px 12px 14px;color:var(--ink)}
+.calweek .cwt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px;font-family:var(--display);font-size:1.15rem}
+.calweek .cwt em{font-style:normal;font-size:1rem;color:var(--magic);white-space:nowrap}
+.cwd,.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cwd{text-align:center;font-weight:700;font-size:.88rem;color:#8A6A4A}
+.cwd .sat,.calgrid .sat{color:#3F6FB5}.cwd .sun,.calgrid .sun{color:#C4483F}
+.cday{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;max-height:60px;margin:0 auto;border-radius:14px;background:rgba(232,196,143,.22);font-weight:700;font-size:1rem;color:#7A5C40;padding:0;border:2.5px solid transparent}
+.cday.read{background:#FFE3A6;border-color:#E9B760}
+.cday .char{height:84%;width:auto;max-width:100%}
+.calgrid .cday{aspect-ratio:1/1.14;max-height:70px}.calgrid .cday.read{flex-direction:column;justify-content:space-between;padding:1px 0 2px}.calgrid .cday .char{width:auto;height:68%}
+.cday .dn{font-size:.8rem;line-height:1;color:#6B4522}
+.cday .cn{position:absolute;right:-5px;bottom:-5px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#C4483F;color:#fff;font-size:.8rem;line-height:18px;text-align:center;border:2px solid #FFF8EC}
+.cday.now{border-color:#C4483F;border-style:dashed}.cday.later{opacity:.45}
+.cday[aria-pressed="true"]{border-color:#7A4E2C;border-style:solid;box-shadow:0 0 0 2px #7A4E2C}
+.calhead{display:flex;align-items:center;justify-content:space-between}
+.calhead h2{font-size:1.5rem}
+.calhead button{width:48px;height:48px;border-radius:16px;background:var(--soft);font-family:var(--display);font-size:1.7rem;line-height:1;color:#8A5A2E}.calhead button[disabled]{opacity:.3}
+.calsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:.9rem;font-weight:700;color:#8A5A2E}
+.calsum div{background:var(--soft);border-radius:16px;padding:8px 4px}.calsum b{display:block;font-family:var(--display);font-weight:400;font-size:1.6rem;line-height:1.15;color:var(--ink)}
+.calbooks{display:flex;flex-direction:column;gap:8px;border-top:2px dashed var(--line);padding-top:12px}
+.calbook{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;text-align:left;background:var(--soft);border-radius:16px;padding:8px 12px;font-weight:700}
+.calbook .t{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}.calbook .rating{font-size:.9rem;white-space:nowrap}
+/* 인터넷이 끊겼을 때 */
+.netbar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#E6F0FB;border:3px solid #A9C6E6;border-radius:20px;padding:8px 14px;color:#2E4668;font-weight:700;line-height:1.4}
+.netbar[hidden]{display:none}
+.netbar,#toast{word-break:keep-all}
+.postbig{display:block;width:96px;margin:0 auto 4px}.postbig .art{width:100%;height:auto}
+.netbar .art{flex:none;width:46px;height:46px}.netbar .t{flex:1;min-width:0}.netbar small{display:block;font-size:.9rem;font-weight:500}.netbar .go{flex:none;color:#2F5FA3;font-family:var(--display);font-size:1rem}
+.spine .mail{position:absolute;left:-7px;top:-13px;width:30px;height:30px;z-index:2}.spine .mail .art{width:100%;height:100%}
+.tag.mailtag{background:#E6F0FB;color:#2E4668}
 </style>
 
 <div id="app"></div>
@@ -1243,7 +1274,9 @@ const ART=(()=>{
   u_capsule:`<circle cx="50" cy="52" r="38" fill="#FFFDF5"/><path d="M12 52A38 38 0 0 1 88 52Z" fill="#FF9DB4"/>${shine('M26 38Q30 28 40 24',4)}${face(50,67,1)}`,
   u_dex:`<path d="M14 16H78Q86 16 86 24V88H22Q14 88 14 80Z" fill="#8FC4F2"/><path d="M26 16V88" fill="none"/><path d="M22 88Q14 86 16 80H86V88Z" fill="#fff"/>${star(56,34,9,'#FFE08A')}${face(56,56,1)}`,
   u_book:`<path d="M8 22Q30 12 50 24Q70 12 92 22V80Q70 70 50 82Q30 70 8 80Z" fill="#FFF8EC"/><path d="M50 24V82" fill="none"/><path d="M18 36Q30 31 41 37M18 48Q30 43 41 49M59 37Q70 31 82 36" fill="none" stroke="#D9BE94"/>${face(70,54,.7)}`,
-  u_star:`${star(50,54,42,'#FFD97A')}${face(50,54,1)}`
+  u_star:`${star(50,54,42,'#FFD97A')}${face(50,54,1)}`,
+  u_post:`<path d="M40 66H60V94H40Z" fill="#C98E5F"/><path d="M14 70V42Q14 16 40 16H62Q88 16 88 42V70Z" fill="#FF8F8F"/><path d="M14 70V42Q14 16 36 16Q58 16 58 42V70Z" fill="#FFB3AE"/><path d="M24 34H48" fill="none" stroke-width="5"/><path d="M76 40V20H92V30H76" fill="#FFE08A"/>${face(36,50,.9)}`,
+  u_letter:`<path d="M10 26Q10 20 16 20H84Q90 20 90 26V76Q90 82 84 82H16Q10 82 10 76Z" fill="#FFFDF5"/><path d="M12 24L50 54L88 24" fill="none"/><path d="M50 72C40 66 40 56 46 56C49 56 50 59 50 59C50 59 51 56 54 56C60 56 60 66 50 72Z" fill="#FF8FA8" stroke-width="2"/>`
   }})();
 ART.t_sea=ART.d_shell;ART.t_forest=ART.d_mush;ART.t_space=ART.d_ufo;
 const artSVG=(id,cls='')=>ART[id]?`<svg class="art ${cls}" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4B3A55" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${ART[id]}</g></svg>`:'';
@@ -1339,9 +1372,9 @@ function legacySeq(pin){if(!/^[1-9]{4}$/.test(pin))return null;return pin.split(
 function checkKidPin(k,pin){if(k.pinType==='num')return numHash(k.salt,pin)===k.pinHash;const seq=legacySeq(pin);return !!seq&&pinHash(k.salt,seq)===k.pinHash}
 
 // ---------- state ----------
-const S={backend:'claude',tokens:store.get('tokens')||{},user:null,db:null,ready:false,dbMissing:false,canWrite:true,kid:null,books:[],loaded:false,friends:{},friendsLoaded:false,cheers:[],links:[],recs:[],linksLoaded:false,parent:null,unsubs:[],shellUnsubs:[],screen:'home',tab:'shelf'};
+const S={backend:'claude',tokens:store.get('tokens')||{},user:null,db:null,ready:false,dbMissing:false,canWrite:true,kid:null,books:[],loaded:false,friends:{},friendsLoaded:false,cheers:[],links:[],recs:[],linksLoaded:false,pending:[],offline:false,stale:false,parent:null,unsubs:[],shellUnsubs:[],screen:'home',tab:'shelf'};
 function clearSubs(){S.unsubs.forEach(u=>{try{u()}catch(e){}});S.unsubs=[]}
-function clearShell(){S.shellUnsubs.forEach(u=>{try{u()}catch(e){}});S.shellUnsubs=[];S.friends={};S.friendsLoaded=false;S.books=[];S.loaded=false;S.cheers=[];S.links=[];S.recs=[];S.linksLoaded=false}
+function clearShell(){S.shellUnsubs.forEach(u=>{try{u()}catch(e){}});S.shellUnsubs=[];S.friends={};S.friendsLoaded=false;S.books=[];S.loaded=false;S.cheers=[];S.links=[];S.recs=[];S.linksLoaded=false;S.pending=[]}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2600)}
 function openModal(html,wire){const m=$('#modal');m.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+html+'</div>';m.hidden=false;
   m.onclick=e=>{if(e.target===m)closeModal()};if(wire)wire(m.firstChild)}
@@ -1545,6 +1578,7 @@ function kidLogin(pre){
   who?askPin():askName();
 }
 function loginAs(id,k,cine){
+  S.stale=false;
   S.kid={id,...k};S.tab=isParent(k)?'family':'shelf';
   store.set('session',{id});
   const rec=(store.get('recent')||[]).filter(r=>r.id!==id);rec.unshift({id,nickname:k.nickname,avatar:k.avatar||'',color:k.color||''});store.set('recent',rec.slice(0,6));
@@ -1617,25 +1651,29 @@ function signup(arg){
   s1();
 }
 async function touchLogin(){
-  const k=S.kid,t=today();if(!k||k.lastLogin===t||!S.db)return;
+  const k=S.kid,t=today();if(!k||S.stale||k.lastLogin===t||!S.db)return;
   const streak=k.lastLogin===yesterday()?(k.loginStreak||0)+1:1;
   const up={lastLogin:t,loginCount:(k.loginCount||0)+1,loginStreak:streak,bestLoginStreak:Math.max(streak,k.bestLoginStreak||0)};
+  const old={lastLogin:k.lastLogin,loginCount:k.loginCount,loginStreak:k.loginStreak,bestLoginStreak:k.bestLoginStreak};
   Object.assign(S.kid,up);
-  try{await S.db.doc('kids/'+k.id).update(up)}catch(e){}
+  try{await S.db.doc('kids/'+k.id).update(up)}catch(e){Object.assign(k,old)} // not counted yet: newDayVisit tries again when the internet is back
 }
 function startShellData(){
   clearShell();
   const k=S.kid;if(!S.db||!k)return;
+  if(S.db.enter)S.db.enter();
   const timer=setTimeout(()=>{if(!S.loaded)toast('연결이 느려요. 잠시만 기다려 주세요…')},10000);
   S.shellUnsubs.push(S.db.collection('kids/'+k.id+'/books').onSnapshot(snap=>{
     S.books=snap.docs.map(d=>({id:d.id,...d.data()}));
-    if(!snap.metadata.fromCache){if(!S.loaded){S.loaded=true;clearTimeout(timer);setTimeout(checkNewBadges,400);setTimeout(initInv,1200)}}
+    if(!snap.metadata.fromCache||snap.metadata.saved){if(!S.loaded){S.loaded=true;clearTimeout(timer);setTimeout(checkNewBadges,400);setTimeout(initInv,1200)}}
     refresh('mine');
   },()=>{clearTimeout(timer)}));
   // Friends: live listeners on every other kid's shelf, so records written on any device appear here as they are saved.
   const subs={};
   S.shellUnsubs.push(S.db.collection('kids').onSnapshot(snap=>{
-    const own=snap.docs.find(d=>d.id===k.id);if(own&&S.kid&&own.data().inv&&own.data().inv!==S.kid.inv&&Date.now()-(S.invSaving||0)>8000)S.kid.inv=own.data().inv;
+    const own=snap.docs.find(d=>d.id===k.id);
+    if(own&&S.stale&&S.kid===k&&!snap.metadata.fromCache){S.stale=false;Object.assign(k,own.data());newDayVisit();setTimeout(initInv,1200)} // opened from the saved copy: now up to date
+    if(own&&S.kid&&own.data().inv&&own.data().inv!==S.kid.inv&&Date.now()-(S.invSaving||0)>8000)S.kid.inv=own.data().inv;
     const others=snap.docs.filter(d=>d.id!==k.id).slice(0,MAXFRIENDS);
     const ids=new Set(others.map(d=>d.id));
     for(const id of Object.keys(subs))if(!ids.has(id)){subs[id]();delete subs[id];delete S.friends[id]}
@@ -1668,7 +1706,7 @@ function refresh(kind){clearTimeout(refreshT[kind]);refreshT[kind]=setTimeout(()
 function shell(){
   const k=S.kid;if(!k){go('home');return}
   app.className='shell';
-  app.innerHTML=`<div class="apphead" id="head"></div>${noDbNotice()}<div id="pane" class="stack" style="gap:16px"></div>`;
+  app.innerHTML=`<div class="apphead" id="head"></div><button class="netbar" id="netbar" hidden></button>${noDbNotice()}<div id="pane" class="stack" style="gap:16px"></div>`;
   const nav=document.createElement('nav');nav.className='bottom';nav.setAttribute('aria-label','메뉴');
   nav.innerHTML=`<div class="in">
     <button data-t="shelf"><span class="ni"></span><span>내 책장</span></button>
@@ -1685,9 +1723,29 @@ function shell(){
   drawHead();showTab(S.tab||'shelf');
 }
 function drawHead(){
+  drawNet();
   const h=$('#head');if(!h||!S.kid)return;
   const n=earned(myStats()).length,{L}=levelOf(n);
   h.innerHTML=`${avatar(S.kid,'lg')}<div class="who"><b>${esc(S.kid.nickname)}</b><span class="lvl">${isParent(S.kid)?`👨‍👩‍👧 보호자 · 자녀 ${myKidIds().length}명`:`${L[1]} ${esc(L[2])}`}</span></div>`;
+}
+// ---------- no internet: what is waiting on this phone ----------
+function drawNet(){
+  const b=$('#netbar');if(!b)return;const n=S.pending.length,bad=S.pending.some(e=>e.err);
+  b.hidden=!n&&!S.offline;if(b.hidden)return;
+  b.innerHTML=`${artSVG(n?'u_post':'u_letter')}<span class="t">${n?`올릴 기록 ${n}개가 기다려요`:'지금은 인터넷이 없어요'}<small>${!n?'기록은 그대로 쓸 수 있어요.':bad?'올리지 못한 기록이 있어요. 눌러서 확인해 주세요.':S.offline?'이 기기에 잘 있어요. 인터넷이 연결되면 올려요.':'책마을에 올리는 중이에요…'}</small></span>${n?'<span class="go">보기 ›</span>':''}`;
+  b.onclick=n?openPending:null;
+}
+function openPending(){
+  const what=e=>e.op==='delete'?'지우기':e.fresh?'새 기록':'고친 내용';
+  const draw=()=>{const l=S.pending;if(!l.length){closeModal();return}
+    openModal(`<div style="text-align:center"><span class="postbig">${artSVG('u_post')}</span><h2>올릴 기록 ${l.length}개</h2></div>
+      <p class="muted">이 기기에 있어요. 인터넷이 연결됐을 때 책마을을 열면 저절로 올라가요.</p>
+      ${l.map(e=>`<div class="calbook"><span class="t">${esc(e.title||'기록')}<small class="muted" style="display:block;font-weight:500">${what(e)}${e.err?' · 올리지 못했어요. 어른에게 보여 주세요.':''}</small></span></div>`).join('')}
+      <button class="btn block" id="send">지금 올리기</button><button class="btn ghost block" id="close">닫기</button>`,r=>{
+      r.querySelector('#close').onclick=closeModal;
+      r.querySelector('#send').onclick=async()=>{const b=r.querySelector('#send');b.disabled=true;b.textContent='올리는 중…';await S.db.flush(true);
+        if(!b.isConnected)return;if(S.pending.length&&S.offline)toast('아직 인터넷이 없어요. 연결되면 올릴게요.');draw()}})};
+  draw();
 }
 function showTab(t){
   S.tab=t;window.scrollTo(0,0);
@@ -1712,6 +1770,41 @@ const genreIdx=b=>{const i=GENRES.findIndex(g=>g[0]===b.genre);return i<0?10:i};
 // one soft pattern per genre, same order as GENRES
 const GPAT=["<path d='M0 20L20 0M-5 5L5 -5M15 25L25 15' stroke='W' stroke-width='5'/>","<path d='M10 3l2 5 5 .5-4 3 1.2 5L10 13.5 5.8 16.5 7 11.5 3 8.5 8 8z' fill='W'/>","<circle cx='6' cy='6' r='3.5' fill='none' stroke='W' stroke-width='2'/><circle cx='15' cy='15' r='2' fill='W'/>","<path d='M0 20a10 10 0 0 1 20 0M5 20a5 5 0 0 1 10 0M-10 10a10 10 0 0 1 20 0M10 10a10 10 0 0 1 20 0' fill='none' stroke='W' stroke-width='2'/>","<path d='M0 0H10V10H0zM10 10H20V20H10z' fill='W'/>","<path d='M0 5H20M0 15H20' stroke='W' stroke-width='4'/><path d='M5 0V20M15 0V20' stroke='W' stroke-width='2'/>","<path d='M4 16C3 8 8 3 16 4C17 12 12 17 4 16Z' fill='W'/>","<circle cx='5' cy='5' r='3.2' fill='W'/><circle cx='15' cy='15' r='3.2' fill='W'/>","<path d='M0 .5H20M.5 0V20' stroke='W' stroke-width='2.5'/>","<path d='M10 2C15 9 15 14 10 15C5 14 5 9 10 2Z' fill='W'/>","<path d='M10 16C2 11 3 5 7 5C9 5 10 7 10 7C10 7 11 5 13 5C17 5 18 11 10 16Z' fill='W'/>"];
 const sceneTheme=()=>{const k=S.kid;if(!k||isParent(k))return'';const inv=invOf(k),t=inv.room&&inv.room.theme;return THEMES[t]&&inv.own.includes(t)?THEMES[t][0]:''};
+// ---------- 독서 달력 ----------
+const WD=['월','화','수','목','금','토','일'],wdCls=i=>i===5?'sat':i===6?'sun':'';
+const byDate=books=>{const m={};books.forEach(b=>{if(b.date)(m[b.date]=m[b.date]||[]).push(b)});return m};
+const calFace=()=>charSVG(charOf(S.kid)||'fox','happy',false);
+function weekHTML(books){
+  const m=byDate(books),t=today(),d=new Date(weekStart()+'T00:00:00'),face=calFace();
+  const days=WD.map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return dkey(x)}),n=days.filter(k=>m[k]).length;
+  return `<button class="calweek" data-cal aria-label="독서 달력 열기. 이번 주에 ${n}일 읽었어요"><span class="cwt"><span>${n?`이번 주에 ${n}일 읽었어요`:'이번 주 첫 책을 기다려요'}</span><em>독서 달력 ›</em></span>
+    <span class="cwd">${WD.map((w,i)=>`<span class="${wdCls(i)}">${w}</span>`).join('')}</span>
+    <span class="cwd">${days.map(k=>`<span class="cday${m[k]?' read':''}${k===t?' now':''}${k>t?' later':''}">${m[k]?face:+k.slice(8)}${m[k]&&m[k].length>1?`<i class="cn" style="font-style:normal">${m[k].length}</i>`:''}</span>`).join('')}</span></button>`;
+}
+function openCalendar(ym=today().slice(0,7),sel){
+  const t=today(),m=byDate(S.books),first=[...Object.keys(m),dkey(new Date(S.kid.createdAt||Date.now()))].sort()[0].slice(0,7);
+  const [y,mo]=ym.split('-').map(Number),len=new Date(y,mo,0).getDate(),lead=(new Date(y,mo-1,1).getDay()+6)%7;
+  const shift=n=>{const d=new Date(y,mo-1+n,1);return dkey(d).slice(0,7)};
+  const keys=Array.from({length:len},(_,i)=>ym+'-'+String(i+1).padStart(2,'0')),n=keys.reduce((a,k)=>a+(m[k]||[]).length,0);
+  let run=0,best=0;keys.forEach(k=>{run=m[k]?run+1:0;best=Math.max(best,run)});
+  if(!sel)sel=ym===t.slice(0,7)?t:'';
+  const face=calFace(),list=sel&&m[sel]||[];
+  openModal(`<div class="calhead"><button id="prev" aria-label="지난달" ${ym<=first?'disabled':''}>‹</button><h2>${y}년 ${mo}월</h2><button id="next" aria-label="다음 달" ${ym>=t.slice(0,7)?'disabled':''}>›</button></div>
+    <div class="calsum"><div><b>${n}권</b>읽은 책</div><div><b>${keys.filter(k=>m[k]).length}일</b>읽은 날</div><div><b>${best}일</b>이어 읽기</div></div>
+    <div class="calgrid">${WD.map((w,i)=>`<span class="${wdCls(i)}" style="text-align:center;font-weight:700;font-size:.9rem">${w}</span>`).join('')}${'<span></span>'.repeat(lead)}${keys.map((k,i)=>{const b=m[k];
+      return `<button class="cday${b?' read':''}${k===t?' now':''}${k>t?' later':''}" data-k="${k}" ${k>t?'disabled':''} aria-pressed="${k===sel}" aria-label="${mo}월 ${i+1}일${b?`, ${b.length}권`:''}">${b?`<span class="dn">${i+1}</span>${face}${b.length>1?`<span class="cn">${b.length}</span>`:''}`:i+1}</button>`}).join('')}</div>
+    <div class="calbooks">${!sel?'<p class="muted">날짜를 누르면 그날 읽은 책이 나와요.</p>':`<h3>${prettyDate(sel)}</h3>${list.map(b=>`<button class="calbook" data-b="${esc(b.id)}"><span class="cover" style="background:${bookColor(b)}">${esc(genreIcon(b))}</span><span class="t">${esc(b.title)}</span>${rating(b.stars)}</button>`).join('')||`<p class="muted">${sel===t?'오늘은 어떤 책을 읽었나요?':'이날은 쉬어 갔어요.'}</p>`}
+      <button class="btn ghost block" id="addday">${sel===t?'오늘':'이날'} 읽은 책 적기</button>`}</div>
+    <button class="btn block" id="close">닫기</button>`,r=>{
+    const back=()=>openCalendar(ym,sel),keep=f=>{const y0=r.scrollTop;f();const s2=$('#modal .sheet');if(s2)s2.scrollTop=y0};
+    r.style.animation=openCalendar.on?'none':'';openCalendar.on=true;
+    r.querySelector('#close').onclick=closeModal;
+    r.querySelector('#prev').onclick=()=>keep(()=>openCalendar(shift(-1)));r.querySelector('#next').onclick=()=>keep(()=>openCalendar(shift(1)));
+    r.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>keep(()=>openCalendar(ym,b.dataset.k)));
+    r.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>bookDetail(S.books.find(x=>x.id===b.dataset.b),back));
+    const a=r.querySelector('#addday');if(a)a.onclick=()=>{S.prefill={date:sel};go('record')};
+  });
+}
 const THSHELF={sea:'바닷속 산호 서재',forest:'숲속 나무 서재',space:'우주선 서재'};
 const THDECO={sea:['d_coral','d_weed','d_shell','d_sub','d_starfish'],forest:['d_mush','d_grass','d_acorn','d_nest','d_mush'],space:['d_jet','d_jet','d_planet','d_robot','d_ufo']};
 // what sits on top of each theme shelf
@@ -1738,7 +1831,8 @@ function tabShelf(){
   const arc=[0,1,2,3,4,5,6].map(i=>{const r=230-i*9;return `<path pathLength="100" d="M${260-r} 150 A ${r} ${r*0.56} 0 0 1 ${260+r} 150" stroke="${RAINBOW[i]}" style="animation-delay:${i*90}ms"/>`}).join('');
   const lights=Array.from({length:15},(_,i)=>{const t=Math.PI*(i+1)/16,x=260-Math.cos(t)*244,y=150-Math.sin(t)*244*0.56;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${['#FFF3B0','#FFB3D9','#B3F0FF','#D9C7FF'][i%4]}" style="filter:drop-shadow(0 0 4px #fff)"/>`}).join('');
   pane.innerHTML=`
-  <div class="summary"><div class="stat s1"><i class="gem">✦</i><b>${books.length}</b><span>읽은 책</span></div><div class="stat s2"><i class="gem">✦</i><b>${books.filter(b=>(b.date||'').startsWith(month)).length}</b><span>이번 달</span></div><div class="stat s3"><i class="gem">✦</i><b>${isParent(S.kid)?myKidIds().length:got.length}</b><span>${isParent(S.kid)?'연결된 자녀':'배지'}</span></div></div>
+  <div class="summary"><div class="stat s1"><i class="gem">✦</i><b>${books.length}</b><span>읽은 책</span></div><div class="stat s2" data-cal><i class="gem">✦</i><b>${books.filter(b=>(b.date||'').startsWith(month)).length}</b><span>이번 달</span></div><div class="stat s3"><i class="gem">✦</i><b>${isParent(S.kid)?myKidIds().length:got.length}</b><span>${isParent(S.kid)?'연결된 자녀':'배지'}</span></div></div>
+  ${S.loaded?weekHTML(books):''}
   <section class="wz ${th?'t-'+th:theme}${!th&&isNewYear()?' ny':''}" aria-label="내 책장">
     ${th?`${CROWN[th]}<span class="wz-foot l">${artSVG(THDECO[th][0])}</span><span class="wz-foot r">${artSVG(THDECO[th][1])}</span>`:''}
     <div class="wz-top">${!th&&isNewYear()?`<span class="wz-hang l">${artSVG('n_pouch')}</span><span class="wz-hang c">${artSVG('n_lantern')}</span><span class="wz-hang r">${artSVG('n_kite')}</span>`:''}<svg class="rainbow" viewBox="0 0 520 160" aria-hidden="true">${arc}<g class="lights">${lights}</g></svg>
@@ -1757,6 +1851,7 @@ function tabShelf(){
     ${quests.length>1?`<div class="qlist">${quests.slice(1).map(x=>`<div class="qitem"><span class="e" aria-hidden="true">${x.b.em}</span><div class="t"><b>${esc(x.b.name)}</b><small>${esc(x.b.desc)}</small><span class="mini"><i style="width:${Math.round(x.p[0]/x.p[1]*100)}%"></i></span></div><span class="n">${x.p[0]}/${x.p[1]}</span></div>`).join('')}</div>`:''}
     <div class="qlevel"><span>${L[1]}</span><span class="stars">${next?Array.from({length:next[0]-L[0]},(_,i)=>`<i class="${i<got.length-L[0]?'on':''}"></i>`).join(''):'<i class="on"></i>'}</span><span>${next?`<b>${next[0]-got.length}개</b> 더 모으면 ${next[1]} ${esc(next[2])}`:'<b>최고 등급!</b>'}</span></div>
   </div></section>`:''}`;
+  pane.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{openCalendar.on=false;openCalendar()});
   const c=$('#case');
   const per=Math.max(4,Math.floor((c.clientWidth-74)/49))||5;
   const rows=Math.max(2,Math.ceil((books.length+1)/per));
@@ -1767,7 +1862,7 @@ function tabShelf(){
     html+='<div class="shelf">'+slice.map((b,i)=>{
       const g=genreIdx(b),x=hashNum(b.id+(b.title||'')),[col,sk]=SPINES[(n++*3+x%3)%SPINES.length],st=Math.max(0,Math.min(5,b.stars|0));
       const h=180+x%5*7,w=42+Math.min(6,Math.floor((b.feeling||'').length/80)*2);
-      return `<button class="spine v${(x>>3)%4}${st===5?' gold':''}${Array.from(b.title||'').length>8?' two':''}" data-id="${esc(b.id)}" style="height:${h}px;width:${w}px;background-color:${col};--gp:var(--gp${g});--sk:${sk};--glow:${col};animation-delay:${Math.min(i,8)*55}ms" aria-label="${esc(b.title)}">${newest&&b.id===newest.id?'<i class="new" aria-hidden="true">✦</i>':''}<span class="ic">${stkChar(b.deco)||artSVG('g_'+g)}</span><span class="lab"><span class="tt">${esc(b.title)}</span></span>${st?`<span class="rt">★${st}</span>`:''}</button>`}).join('');
+      return `<button class="spine v${(x>>3)%4}${st===5?' gold':''}${Array.from(b.title||'').length>8?' two':''}" data-id="${esc(b.id)}" style="height:${h}px;width:${w}px;background-color:${col};--gp:var(--gp${g});--sk:${sk};--glow:${col};animation-delay:${Math.min(i,8)*55}ms" aria-label="${esc(b.title)}">${newest&&b.id===newest.id?'<i class="new" aria-hidden="true">✦</i>':''}${S.pending.some(e=>e.id===b.id)?`<span class="mail" title="아직 안 올라갔어요">${artSVG('u_letter')}</span>`:''}<span class="ic">${stkChar(b.deco)||artSVG('g_'+g)}</span><span class="lab"><span class="tt">${esc(b.title)}</span></span>${st?`<span class="rt">★${st}</span>`:''}</button>`}).join('');
     // empty places: the next book's seat, then a napping mochi friend
     const free=per-slice.length,hasAdd=r*per+slice.length===books.length,ch=CHAR_IDS[(hashNum(S.kid.id)+r*3+1)%CHAR_IDS.length],cu=CUSH[(hashNum(S.kid.id)+r)%CUSH.length];
     if(hasAdd)html+='<div class="slotbook add" role="button" tabindex="0" aria-label="새 책 기록하기"><i>＋</i><span>다음 책 자리</span></div>';
@@ -1799,18 +1894,18 @@ function stkChar(id){const x=STK.find(y=>y[0]===id);return x?charSVG(x[1],x[2],f
 function wireCheers(root,getBook){root.querySelectorAll('.cheerbtn').forEach(x=>x.onclick=()=>sendCheer(getBook(x.dataset.owner,x.dataset.bid),x.dataset.owner))}
 function wireMore(root){root.querySelectorAll('.more').forEach(m=>m.onclick=()=>{m.previousElementSibling.classList.remove('clamp');m.remove()})}
 
-function bookDetail(b){
+function bookDetail(b,back){
   if(!b)return;
   openModal(`${entryHTML(b,null,{big:true,cheers:true,ownerId:S.kid.id}).replace(/class="entry( hasdeco)?"/,'class="entry$1" style="box-shadow:none;padding:0;background:none"')}
-    <p class="small muted">${b.shared===false?'🔒 나와 부모님만 보기':'👀 친구들에게 공개 중'}</p>
+    <p class="small muted">${b.shared===false?'🔒 나와 부모님만 보기':'👀 친구들에게 공개 중'}</p>${S.pending.some(e=>e.id===b.id)?'<p><span class="tag mailtag">💌 이 기기에 있어요. 인터넷이 연결되면 올려요</span></p>':''}
     <div id="acts" class="row"><button class="btn sky" id="edit" style="flex:1">✏️ 고치기</button><button class="btn ghost" id="del">🗑️</button></div>
-    <button class="btn ghost block" id="close">닫기</button>`,root=>{
-      root.querySelector('#close').onclick=closeModal;
+    <button class="btn ghost block" id="close">${back?'달력으로':'닫기'}</button>`,root=>{
+      root.querySelector('#close').onclick=back||closeModal;
       root.querySelector('#edit').onclick=()=>go('record',b);
       root.querySelector('#del').onclick=()=>{
         root.querySelector('#acts').innerHTML=`<p style="flex-basis:100%;font-weight:700">이 기록을 지울까요? 되돌릴 수 없어요.</p><button class="btn danger" id="yes" style="flex:1">지우기</button><button class="btn ghost" id="no" style="flex:1">취소</button>`;
-        root.querySelector('#no').onclick=()=>bookDetail(b);
-        root.querySelector('#yes').onclick=async()=>{try{await S.db.doc('kids/'+S.kid.id+'/books/'+b.id).delete();closeModal();toast('지웠어요')}catch(e){toast('지우지 못했어요. 다시 시도해 주세요.')}};
+        root.querySelector('#no').onclick=()=>bookDetail(b,back);
+        root.querySelector('#yes').onclick=async()=>{try{const r=await S.db.doc('kids/'+S.kid.id+'/books/'+b.id).delete();closeModal();toast(r&&r.queued?'지웠어요. 인터넷이 연결되면 책마을에서도 지워져요.':'지웠어요')}catch(e){toast('지우지 못했어요. 다시 시도해 주세요.')}};
       };
     });
 }
@@ -2076,7 +2171,7 @@ function ledger(k=S.kid,books=S.books){
   const earn=Object.values(parts).reduce((a,n)=>a+n,0),spent=inv.own.reduce((a,id)=>a+itemPrice(id),0)+inv.caps.length*ECON.capsule;
   return {earn,spent,bal:Math.max(0,earn-spent),parts}}
 function initInv(){
-  const k=S.kid;if(!k||isParent(k)||!S.loaded)return;
+  const k=S.kid;if(!k||S.stale||isParent(k)||!S.loaded)return;
   const inv=invOf(k);if(inv.since)return;
   inv.since=Date.now();inv.welc=Math.min(ECON.welcomeMax,S.books.length*ECON.welcomePer);saveInv(inv,true);
   if(inv.welc>0)setTimeout(()=>whenFree(()=>{confetti();openModal(`<div class="celebrate"><span class="inboxch" aria-hidden="true">${moHTML(k,{mood:'heart'})}</span><p class="eyebrow">🎁 환영 선물</p>
@@ -2375,7 +2470,9 @@ function tabMe(){
       const salt=rid(16);await S.db.doc('kids/'+k.id).update({salt,pinHash:numHash(salt,np),pinType:'num'});$('#cur').value='';$('#np').value='';err.textContent='';toast('비밀번호를 바꿨어요')}
     catch(e){err.textContent='저장하지 못했어요. 다시 시도해 주세요.'}
   };
-  $('#out').onclick=()=>{store.del('session');S.tokens.kid=null;saveTokens();clearShell();S.kid=null;go('home')};
+  const logout=()=>{if(S.db.forget)S.db.forget();store.del('session');S.tokens.kid=null;saveTokens();clearShell();S.kid=null;go('home')};
+  $('#out').onclick=()=>{const n=S.pending.length;if(!n)return logout();
+    openModal(`<h2>아직 올리지 못한 기록이 ${n}개 있어요</h2><p class="muted">로그아웃해도 기록은 이 기기에 남아 있어요. 인터넷이 연결됐을 때 이 기기에서 다시 로그인하면 올라가요.</p><button class="btn block" id="stay">로그아웃하지 않기</button><button class="btn ghost block" id="bye">로그아웃</button>`,r=>{r.querySelector('#stay').onclick=closeModal;r.querySelector('#bye').onclick=logout})};
 }
 
 // ---------- record (phone-first form with sticky save bar and auto-saved draft) ----------
@@ -2387,10 +2484,11 @@ function record(edit){
   if(f.shared===undefined)f.shared=true;
   // a draft from another day starts at today again, unless the kid chose a date
   if(!edit&&!['yday','pick'].includes(f.dmode)){f.dmode='today';f.date=today()}
-  if(!edit&&S.prefill){f.title=S.prefill.title;S.prefill=null}
+  if(!edit&&S.prefill){if(S.prefill.title)f.title=S.prefill.title;if(S.prefill.date){f.date=S.prefill.date;f.dmode=f.date===today()?'today':f.date===yesterday()?'yday':'pick'}S.prefill=null}
   app.className='form';
   const dateMode=f.date===today()?'today':f.date===yesterday()?'yday':'pick';
   app.innerHTML=`<div class="topbar"><button class="back" data-back>← 책장으로</button>${draft&&(draft.title||draft.feeling)?'<span class="tag me">쓰던 기록을 불러왔어요</span>':''}</div>
+  <div class="netbar" id="recnet"${S.offline?'':' hidden'}>${artSVG('u_post')}<span class="t">지금은 인터넷이 없어요<small>괜찮아요! 써서 저장하면 이 기기에 두었다가 연결되면 올려요.</small></span></div>
   <div class="card"><span class="mascot" aria-hidden="true">${charSVG('owl',edit?'happy':'wow')}</span><div style="padding-right:70px"><p class="eyebrow">${edit?'기록 고치기':'새 기록'}</p><h2>${edit?'무엇을 고칠까요?':'어떤 책을 읽었나요?'}</h2></div>
     <input class="txt" id="title" maxlength="60" value="${esc(f.title)}" autocomplete="off" enterkeyhint="done" placeholder="책 제목" aria-label="책 제목">
     <div class="chips" id="dates"><button type="button" class="chip" data-d="today">오늘</button><button type="button" class="chip" data-d="yday">어제</button><button type="button" class="chip" data-d="pick">📅 날짜 고르기</button></div>
@@ -2407,7 +2505,7 @@ function record(edit){
     <div class="scrollrow">${STARTERS.map((t,i)=>`<button type="button" class="chip starter" data-i="${i}">${esc(t.trim())}…</button>`).join('')}</div>
     <textarea class="txt" id="feeling" maxlength="2000" placeholder="자유롭게 써 보세요. 짧아도, 길어도 좋아요!">${esc(f.feeling)}</textarea>
     <div class="goal"><span id="cnt"></span><span class="gb"><span class="gmini" aria-hidden="true">${charSVG('hamster','happy',false)}</span><span id="goalmsg"></span></span></div>
-    <details class="sketch"${safeImg(f.drawing)?' open':''}><summary>🎨 그림 그리기 (선택)</summary>
+    <details class="sketch"${safeImg(f.drawing)?' open':''}><summary>🎨 그림 그리기 (선택)</summary>${f.noDraw?'<p class="hint">전에 그린 그림은 인터넷이 연결되면 보여요. 여기에 새로 그리면 새 그림으로 바뀌어요.</p>':''}
       <div class="pens" id="pens">${PEN.map((c,i)=>`<button type="button" class="c" data-c="${c}" style="background:${c}" aria-label="색 ${i+1}" aria-pressed="${i===0}"></button>`).join('')}
         <button type="button" class="c" data-c="#FFFFFF" style="background:#fff" aria-label="지우개" aria-pressed="false"></button>
         <button type="button" class="link" id="clear">전체 지우기</button></div>
@@ -2482,12 +2580,15 @@ function record(edit){
       genreOther:f.genre==='기타'?clean($('#genreOther').value):'',sticker:g?g[1]:(f.sticker||''),
       drawing:exportDrawing(),deco:STK.some(x=>x[0]===f.deco)?f.deco:'',shared:f.shared!==false,createdAt:f.createdAt||Date.now(),updatedAt:Date.now()};
     const id=edit?edit.id:'b-'+Date.now().toString(36)+'-'+rid(5);
-    try{await S.db.doc('kids/'+k.id+'/books/'+id).set(body)}
+    let sent;
+    // an old sketch that is not on this phone yet must not be erased by the edit
+    const keepDraw=edit&&f.noDraw&&!dirty;if(keepDraw)delete body.drawing;
+    try{const d=S.db.doc('kids/'+k.id+'/books/'+id);sent=await (keepDraw?d.update(body):d.set(body))}
     catch(e){btn.disabled=false;btn.textContent='다시 저장';err.textContent=e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요. 어른에게 알려 주세요.':'저장하지 못했어요. 다시 시도해 주세요.';return}
     if(!edit)store.del(dkeyDraft);
     const total=S.books.filter(b=>b.id!==id).length+1,bm0=isParent(k)?0:ledger().earn;
     S.tab='shelf';go('shell');
-    toast(edit?'고쳤어요!':`${total}번째 책을 꽂았어요! 📚`);
+    toast(sent&&sent.queued?'이 기기에 잘 두었어요. 인터넷이 연결되면 올릴게요 💌':edit?'고쳤어요!':`${total}번째 책을 꽂았어요! 📚`);
     setTimeout(checkNewBadges,700);
     if(!isParent(k)&&invOf(S.kid).since)setTimeout(()=>{const d=ledger().earn-bm0;if(d>0&&$('#modal').hidden)toast(`🔖 책갈피 ${d}개를 모았어요! 🍪 간식도 1개 생겼어요`)},2600);
   };
@@ -2731,32 +2832,105 @@ function delFamily(f,kids){
 function saveTokens(){store.set('tokens',{kid:S.tokens.kid||null,fam:S.tokens.fam||null})}
 // the server no longer accepts this login (for example the account was deleted): back to the front door
 function loginExpired(){if(!['shell','record','parentHome','admin'].includes(S.screen))return;
-  store.del('session');S.tokens={};saveTokens();clearShell();S.kid=null;go('home');toast('다시 로그인해 주세요')}
+  if(S.db.forget)S.db.forget();store.del('session');S.tokens={};saveTokens();clearShell();S.kid=null;go('home');toast('다시 로그인해 주세요')}
+// This device's own storage: the last copy of the village ('kv') and records that still have to be sent ('queue', one per record).
+const IDB=(()=>{let p=null;
+  const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('bookvillage',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('queue',{keyPath:'path'})};
+    r.onsuccess=()=>{const d=r.result;d.onclose=()=>{p=null};d.onversionchange=()=>{d.close();p=null};res(d)};r.onerror=()=>rej(r.error)}).catch(e=>{p=null;throw e}));
+  // fn(store,done) may chain requests inside one transaction; resolves only after the data is really written
+  const once=(name,mode,fn)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction(name,mode);let out;t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error);fn(t.objectStore(name),v=>{out=v})}));
+  return (name,mode,fn)=>once(name,mode,fn).catch(()=>{p=null;return once(name,mode,fn)}); // phones drop the connection in the background: open it again once
+})();
+const QU={
+  all:()=>IDB('queue','readonly',(s,ok)=>{s.getAll().onsuccess=e=>ok(e.target.result)}),
+  get:path=>IDB('queue','readonly',(s,ok)=>{s.get(path).onsuccess=e=>ok(e.target.result)}),
+  // joins a change to one already waiting for the same record; gives back both
+  put:n=>IDB('queue','readwrite',(s,ok)=>{s.get(n.path).onsuccess=ev=>{const old=ev.target.result,e={...n,v:rid(10),at:old?old.at:Date.now(),fresh:old?old.fresh:n.fresh};
+    if(old&&old.op!=='delete'&&n.op==='update'){e.op=old.op;e.data={...old.data,...n.data}}
+    s.put(e);ok({e,old})}}),
+  undo:(e,old)=>IDB('queue','readwrite',s=>{s.get(e.path).onsuccess=ev=>{const c=ev.target.result;if(c&&c.v===e.v){if(old)s.put(old);else s.delete(e.path)}}}),
+  mark:(e,err)=>IDB('queue','readwrite',s=>{s.get(e.path).onsuccess=ev=>{const c=ev.target.result;if(c&&c.v===e.v)s.put({...c,err})}})
+};
 function makeSheetsDb(){
   // Inside Apps Script the page talks to Code.gs with google.script.run; the app-like website (책마을 앱) posts to the /exec address in config.js.
   const done=(r,res,rej)=>{let o;try{o=JSON.parse(r)}catch(e){return rej({code:'unavailable'})}if(o&&o.error)rej(o);else res(o)};
   const call=req=>new Promise((res,rej)=>{const body=JSON.stringify(Object.assign({},req,{tokens:S.tokens}));
     if(window.google&&google.script&&google.script.run)google.script.run.withSuccessHandler(r=>done(r,res,rej)).withFailureHandler(e=>rej({code:'unavailable',message:String(e&&e.message||e)})).api(body);
-    else fetch(window.BOOK_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,redirect:'follow'}).then(r=>r.text()).then(r=>done(r,res,rej),e=>rej({code:'unavailable',message:String(e&&e.message||e)}))});
-  const C={kids:{},books:{},fams:{},draw:{},cheers:{},links:{},recs:{},ready:false,at:0,who:''};
+    else{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000); // a dead connection must not hold the app forever
+      fetch(window.BOOK_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,redirect:'follow',signal:ac.signal}).then(r=>r.text()).finally(()=>clearTimeout(tm))
+        .then(r=>{net(true);done(r,res,rej)},e=>{net(false);rej({code:'unavailable',message:String(e&&e.message||e)})})}});
+  const net=on=>{if(S.offline===!on)return;S.offline=!on;drawNet();const r=$('#recnet');if(r)r.hidden=on;if(on)setTimeout(newDayVisit,0)};
+  addEventListener('offline',()=>net(false));
+  addEventListener('online',()=>{if(listeners.size||S.pending.length)sync(true);else net(true)});
+  const C={kids:{},books:{},fams:{},draw:{},cheers:{},links:{},recs:{},ready:false,cached:false,at:0,who:''};
   // what the server sends depends on who is logged in, so a copy fetched for someone else is never used
   const who=()=>JSON.stringify([S.tokens.kid||'',S.tokens.fam||'',S.tokens.admin||'']),fresh=()=>C.ready&&C.who===who();
   const listeners=new Set();let syncing=null,syncWho='',timer=null;
   const notify=()=>listeners.forEach(l=>{try{l()}catch(e){}});
+  // ----- records of the kid who is logged in go into the queue on this device first, then to the server -----
+  let sent=[],chain=Promise.resolve(),flushing=null,savedKey='';
+  const mineBook=p=>p[0]==='kids'&&p[2]==='books'&&p.length===4&&!!S.kid&&p[1]===S.kid.id&&!!S.tokens.kid&&!S.tokens.admin;
+  const apply=e=>e.op==='delete'?dropLocal(e.path):putLocal(e.path,e.data,e.op==='update');
+  const pendingView=e=>({id:parts(e.path)[3],op:e.op,title:e.title,fresh:e.fresh,err:e.err,e});
+  async function loadQueue(){const k=S.kid;let l=[];try{l=await QU.all()}catch(e){}
+    if(S.kid!==k)return;S.pending=k?l.filter(e=>e.kid===k.id).sort((a,b)=>a.at-b.at).map(pendingView):[];drawNet();refresh('mine')}
+  // the server's answer may be older than what was written here: put the newer changes back on top
+  function overlay(t0){sent=sent.filter(x=>x.at>t0);sent.forEach(x=>{if(S.kid&&x.e.kid===S.kid.id)apply(x.e)});S.pending.forEach(x=>apply(x.e))}
+  // 'ok' sent · 'gone' replaced by a newer change · 'wait' no connection · anything else: the server said no
+  async function upload(e){
+    const c=await QU.get(e.path);if(!c||c.v!==e.v)return 'gone';
+    if(!mineBook(parts(c.path)))return 'wait';
+    try{await call({op:c.op,path:c.path,data:c.data})}catch(x){return !x||!x.code||x.code==='unavailable'?'wait':x}
+    sent.push({e:c,at:Date.now()});await QU.undo(c,null);return 'ok';
+  }
+  const send=e=>{const r=chain.then(()=>upload(e));chain=r.catch(()=>{});return r};
+  const arrived=n=>{toast(`기다리던 기록 ${n}개를 책마을에 올렸어요 💌`);setTimeout(sync,300)};
+  function flush(all){
+    if(flushing)return flushing;
+    const job=(async()=>{await loadQueue();let n=0;
+      for(const x of S.pending.slice()){if(x.err&&!all)continue;
+        const r=await send(x.e);if(r==='wait')break;if(r==='ok')n++;else if(r!=='gone')await QU.mark(x.e,String(r.code||'x'))}
+      await loadQueue();if(n)arrived(n)})().catch(()=>{}).then(()=>{flushing=null});
+    return flushing=job;
+  }
+  async function own(op,path,data){
+    const p=parts(path),had=(C.books[p[1]]||{})[p[3]];let q;
+    try{q=await QU.put({path,kid:p[1],op,data,title:data?data.title:(had||{}).title,fresh:!had})}
+    catch(x){await call({op,path,data});op==='delete'?localDel(path):localSet(path,data,op==='update');return {}} // no storage here: straight to the server, as before
+    if(navigator.storage&&navigator.storage.persist&&S.offline)navigator.storage.persist().catch(()=>{});
+    const job=send(q.e);let late=false;
+    job.then(async r=>{if(!late)return;if(r==='ok'){await loadQueue();arrived(1)}else if(r!=='gone'&&r!=='wait'){await QU.mark(q.e,String(r.code||'x'));await loadQueue()}}).catch(()=>{});
+    const r=await Promise.race([job.catch(()=>'wait'),new Promise(f=>setTimeout(f,12000,'slow'))]);
+    if(typeof r==='object'){await QU.undo(q.e,q.old);await loadQueue();throw r} // the server said no: the form stays open
+    late=r==='slow';await loadQueue();
+    op==='delete'?localDel(path):localSet(path,data,op==='update');
+    return {queued:r==='slow'||r==='wait'};
+  }
+  // opening without internet: use the copy this device kept for the same login
+  const restore=()=>fresh()?Promise.resolve(true):IDB('kv','readonly',(s,ok)=>{s.get('village').onsuccess=e=>ok(e.target.result)}).then(s=>{
+    if(fresh())return true;if(!s||s.who!==who())return false;
+    C.who=s.who;C.draw={};C.cached=true;C.ready=true;C.at=0;fill(s.data,0);notify();return true}).catch(()=>false);
+  const forget=()=>{savedKey='';IDB('kv','readwrite',s=>{s.delete('village')}).catch(()=>{})};
+  function keepCopy(w,r){if(!S.tokens.kid||S.tokens.admin)return;const key=w+JSON.stringify(r);if(key===savedKey)return;savedKey=key;
+    IDB('kv','readwrite',s=>{s.put({who:w,data:r},'village')}).catch(()=>{savedKey=''})}
   function sync(){
     const w=who();if(syncing&&syncWho===w)return syncing;
-    syncWho=w;
+    syncWho=w;const t0=Date.now();
     const job=call({op:'sync'}).then(r=>{
       if(w!==who())return; // someone else logged in meanwhile
       if(C.who!==w){C.who=w;C.draw={}}
+      C.cached=false;fill(r,t0);C.ready=true;C.at=Date.now();keepCopy(w,r);notify();loadDrawings();if(S.pending.length)flush();
+    }).catch(e=>{if(e&&e.code==='auth'&&w===who())loginExpired();else if(!fresh())return restore()}).then(()=>{if(syncing===job)syncing=null});
+    return syncing=job;
+  }
+  function fill(r,t0){
       C.kids={};(r.kids||[]).forEach(k=>C.kids[k.id]=k);
       C.books={};(r.books||[]).forEach(b=>{(C.books[b.kidId]||(C.books[b.kidId]={}))[b.id]=b});
       C.fams={};(r.families||[]).forEach(f=>C.fams[f.id]=f);
       C.cheers={};(r.cheers||[]).forEach(c=>C.cheers[c.id]=c);
       C.links={};(r.links||[]).forEach(c=>C.links[c.id]=c);C.recs={};(r.recs||[]).forEach(c=>C.recs[c.id]=c);
-      C.ready=true;C.at=Date.now();notify();loadDrawings();
-    }).catch(e=>{if(e&&e.code==='auth'&&w===who())loginExpired()}).then(()=>{if(syncing===job)syncing=null});
-    return syncing=job;
+      overlay(t0);
   }
   const ensure=()=>fresh()&&Date.now()-C.at<4000?Promise.resolve():sync();
   function loadDrawings(){
@@ -2770,9 +2944,9 @@ function makeSheetsDb(){
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&listeners.size)sync()});
   }
   const parts=p=>p.split('/');
-  const withDraw=b=>{const o=Object.assign({},b);if(b.hasDrawing&&C.draw[b.id])o.drawing=C.draw[b.id];delete o.hasDrawing;delete o.kidId;return o};
-  const snapDoc=(id,data)=>({id,exists:!!data,data:()=>data||undefined,metadata:{fromCache:false,hasPendingWrites:false}});
-  const qsnap=docs=>({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]});
+  const withDraw=b=>{const o=Object.assign({},b);if(b.hasDrawing&&C.draw[b.id])o.drawing=C.draw[b.id];else if(b.hasDrawing)o.noDraw=true;delete o.hasDrawing;delete o.kidId;return o};
+  const snapDoc=(id,data)=>({id,exists:!!data,data:()=>data||undefined,metadata:{fromCache:C.cached,saved:C.cached,hasPendingWrites:false}});
+  const qsnap=docs=>({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:C.cached,saved:C.cached,hasPendingWrites:false},docChanges:()=>[]});
   function listFor(path,filters){
     const p=parts(path);let arr=[];
     if(path==='kids')arr=Object.values(C.kids).map(k=>snapDoc(k.id,Object.assign({},k)));
@@ -2782,33 +2956,33 @@ function makeSheetsDb(){
     return arr.filter(d=>filters.every(([f,op,v])=>op!=='=='||d.data()[f]===v)).sort((a,b)=>a.id<b.id?-1:1);
   }
   const strip=d=>{const o=Object.assign({},d);delete o.salt;delete o.pinHash;return o};
-  function localSet(path,data,merge){
+  function localSet(path,data,merge){putLocal(path,data,merge);notify();setTimeout(sync,1500)}
+  function putLocal(path,data,merge){
     const p=parts(path);
     if(p[0]==='kids'&&p.length===2)C.kids[p[1]]=Object.assign(merge?(C.kids[p[1]]||{}):{},strip(data),{id:p[1]});
     else if(p[0]==='kids'&&p[2]==='books'){const m=C.books[p[1]]||(C.books[p[1]]={});const d=Object.assign(merge?(m[p[3]]||{}):{},data,{id:p[3],kidId:p[1]});
       if('drawing' in data){d.hasDrawing=!!data.drawing;C.draw[p[3]]=data.drawing||''}delete d.drawing;if(d.shared===undefined)d.shared=true;m[p[3]]=d}
     else if(p[0]==='families')C.fams[p[1]]={id:p[1],createdAt:data.createdAt||(C.fams[p[1]]||{}).createdAt||0};
     else if(p[0]==='cheers'||p[0]==='links'||p[0]==='recs')C[p[0]][p[1]]=Object.assign(merge?(C[p[0]][p[1]]||{}):{},data,{id:p[1]});
-    notify();setTimeout(sync,1500);
   }
-  function localDel(path){
+  function localDel(path){dropLocal(path);notify()}
+  function dropLocal(path){
     const p=parts(path);
     if(p[0]==='kids'&&p.length===2){delete C.kids[p[1]];delete C.books[p[1]]}
     else if(p[2]==='books'){if(C.books[p[1]])delete C.books[p[1]][p[3]]}
     else if(p[0]==='cheers'||p[0]==='links'||p[0]==='recs')delete C[p[0]][p[1]];
     else if(p[0]==='families')delete C.fams[p[1]];
-    notify();
   }
   function doc(path){
     const p=parts(path);
     return {id:p[p.length-1],path,
       get:()=>call({op:'get',path}).then(r=>snapDoc(p[p.length-1],r.doc||null)),
-      set:data=>call({op:'set',path,data}).then(r=>{if(r.token){if(p[0]==='kids')S.tokens.kid=r.token;if(p[0]==='families')S.tokens.fam=r.token;saveTokens()}localSet(path,data,false)}),
-      update:data=>call({op:'update',path,data}).then(()=>localSet(path,data,true)),
-      delete:()=>call({op:'delete',path}).then(()=>localDel(path)),
+      set:data=>mineBook(p)?own('set',path,data):call({op:'set',path,data}).then(r=>{if(r.token){if(p[0]==='kids')S.tokens.kid=r.token;if(p[0]==='families')S.tokens.fam=r.token;saveTokens()}localSet(path,data,false)}),
+      update:data=>mineBook(p)?own('update',path,data):call({op:'update',path,data}).then(()=>localSet(path,data,true)),
+      delete:()=>mineBook(p)?own('delete',path):call({op:'delete',path}).then(()=>localDel(path)),
       onSnapshot(next){const l=()=>{if(!fresh())return;const p2=parts(path);let d=null;
         if(p2[0]==='kids'&&p2.length===2)d=C.kids[p2[1]]||null;else if(p2[0]==='families')d=C.fams[p2[1]]||null;else if(p2[2]==='books'){const b=(C.books[p2[1]]||{})[p2[3]];d=b?withDraw(b):null}
-        next(snapDoc(p[p.length-1],d))};listeners.add(l);startPolling();fresh()?setTimeout(l,0):sync();return()=>listeners.delete(l)},
+        next(snapDoc(p[p.length-1],d))};listeners.add(l);startPolling();if(fresh())setTimeout(l,0);if(!fresh()||C.cached)sync();return()=>listeners.delete(l)},
       collection:c=>coll(path+'/'+c)};
   }
   function coll(path,filters=[]){
@@ -2816,11 +2990,14 @@ function makeSheetsDb(){
       add:data=>{const d=q.doc();return d.set(data).then(()=>d)},
       get:()=>ensure().then(()=>qsnap(listFor(path,filters))),
       onSnapshot(next){let last=null;const l=()=>{if(!fresh())return;const s=qsnap(listFor(path,filters));
-          const key=JSON.stringify(s.docs.map(d=>[d.id,d.data()]));if(key===last)return;last=key;next(s)};
-        listeners.add(l);startPolling();fresh()?setTimeout(l,0):sync();return()=>listeners.delete(l)}};
+          const key=(C.cached?'c':'')+JSON.stringify(s.docs.map(d=>[d.id,d.data()]));if(key===last)return;last=key;next(s)};
+        listeners.add(l);startPolling();if(fresh())setTimeout(l,0);if(!fresh()||C.cached)sync();return()=>listeners.delete(l)}};
     return q;
   }
-  return {doc,collection:p=>coll(p),call,sync};
+  // called when a kid comes in: bring back what this device still has to send
+  const enter=()=>loadQueue().then(()=>{if(S.pending.length){if(C.ready){overlay(0);notify()}flush(true)}});
+  const kidOf=id=>fresh()&&C.kids[id]?Object.assign({},C.kids[id]):null;
+  return {doc,collection:p=>coll(p),call,sync,flush,enter,restore,forget,kidOf};
 }
 async function verifyKid(id,pin){
   if(S.backend==='sheets'){
@@ -2855,7 +3032,7 @@ go=function(screen,arg){if(screen!=='shell'&&screen!=='record'&&S.shellUnsubs.le
 // the app left open past midnight: count the new day's visit when the kid comes back to it
 let dayBusy=false;
 async function newDayVisit(){
-  const k=S.kid;if(dayBusy||!k||!S.db||S.screen!=='shell'||document.visibilityState==='hidden'||k.lastLogin===today())return;
+  const k=S.kid;if(dayBusy||!k||S.offline||S.stale||!S.db||S.screen!=='shell'||document.visibilityState==='hidden'||k.lastLogin===today())return;
   dayBusy=true;
   try{const s=await S.db.doc('kids/'+k.id).get(); // another device may have counted visits meanwhile
     if(s.exists&&S.kid===k){const d=s.data();['lastLogin','loginCount','loginStreak','bestLoginStreak'].forEach(x=>{if(d[x]!==undefined)k[x]=d[x]});
@@ -2876,7 +3053,13 @@ home();
   S.ready=true;
   const sess=store.get('session');
   if(S.db&&sess&&sess.id&&S.screen==='home'&&(S.backend!=='sheets'||S.tokens.kid)){
-    try{const s=await S.db.doc('kids/'+sess.id).get();if(s.exists&&S.screen==='home'){S.kid={id:s.id,...s.data()};go('shell');return}}catch(e){}
+    const enter=(k,stale)=>{if(S.screen!=='home'||S.kid)return false;S.kid=k;S.stale=stale;go('shell');return true};
+    const live=S.db.doc('kids/'+sess.id).get().then(s=>({s}),()=>({}));
+    let r=await Promise.race([live,new Promise(f=>setTimeout(f,6000,null))]);
+    // no internet, or a very slow one: open with the copy this device kept
+    if((!r||!r.s)&&S.db.restore&&await S.db.restore()){const k=S.db.kidOf(sess.id);if(k&&enter(k,true))return}
+    if(!r)r=await live;
+    if(r.s&&r.s.exists&&enter({id:r.s.id,...r.s.data()},false))return;
   }
   if(S.screen==='home')home();
 })();
