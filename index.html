@@ -985,6 +985,33 @@ body.sc-dark .ladder{color:#F0DFC8}
 .mstats div{align-items:center;text-align:center}
 .wz[class*=" t-"] .wz-hint{margin-inline:62px}
 .friend small{white-space:nowrap}
+/* 관리자: 회원별 통계 */
+body.sc-dark #modal .apphead .who b{color:#2E2238}
+.tabs.four button{font-size:.95rem;padding:4px 2px;line-height:1.2}
+.sttable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sttable th{padding:0;border-bottom:2px solid var(--line);text-align:right}
+.sttable th button{min-height:44px;padding:4px;font-size:.88rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.sttable th[aria-sort] button{color:var(--magic)}
+.sttable td{padding:10px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.sttable th:first-child,.sttable td:first-child{text-align:left;white-space:normal}
+.sttable td button{padding:0 4px;font-weight:700;text-align:left;min-height:44px;width:100%;color:var(--ink);overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.sttable tr:last-child td{border-bottom:0}
+.stgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stgrid div{background:var(--soft);border-radius:14px;padding:10px 6px;text-align:center;min-width:0}
+.stgrid b{display:block;font-family:var(--display);font-weight:400;font-size:1.5rem;line-height:1.15;color:#8A5A2E}
+.stgrid small{display:block;font-size:.85rem;color:var(--muted);line-height:1.35}
+.stbox{border-top:2px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.stbox h3{font-size:1.1rem}
+.stcols{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--line);height:120px;align-items:end}
+.stcols div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.9rem;font-weight:700}
+.stcols i{display:block;width:24px;border-radius:4px 4px 0 0;background:#B3622A}
+.stmon{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font-size:.85rem;color:var(--muted);margin-top:-4px}
+.stbar{display:grid;grid-template-columns:minmax(0,7.5em) 1fr;gap:10px;align-items:center;font-size:.95rem}
+.stbar>span{overflow-wrap:anywhere}
+.stbar div{display:flex;align-items:center;gap:8px;font-weight:700}
+.stbar i{display:block;height:14px;border-radius:0 4px 4px 0;background:#B3622A;flex:none}
+.stlist{display:flex;flex-direction:column;gap:6px;font-size:.98rem}
+.stlist p{display:flex;justify-content:space-between;gap:12px}.stlist span{color:var(--muted)}.stlist b{text-align:right}
 </style>
 
 <div id="app"></div>
@@ -2604,10 +2631,10 @@ function admin(){
   app.innerHTML=`<div class="topbar"><button class="back" data-back>← 나가기</button><span class="lvl">🛠️ 관리자 모드</span></div>
   <div><p class="eyebrow">관리자</p><h1>책마을 관리</h1></div>
   <div class="summary" id="asum"></div>
-  <div class="tabs" role="tablist"><button role="tab" data-t="kids" aria-selected="true">주민</button><button role="tab" data-t="links" aria-selected="false">가족 연결</button><button role="tab" data-t="fams" aria-selected="false">예전 가족 코드</button></div>
+  <div class="tabs four" role="tablist"><button role="tab" data-t="kids" aria-selected="true">주민</button><button role="tab" data-t="stats" aria-selected="false">통계</button><button role="tab" data-t="links" aria-selected="false">가족 연결</button><button role="tab" data-t="fams" aria-selected="false">예전 가족 코드</button></div>
   <div id="apane" class="stack" style="gap:12px"></div>`;
   app.querySelector('[data-back]').onclick=async()=>{S.tokens.admin=null;if(S.backend==='firebase'){try{await firebase.auth().signOut()}catch(e){}}go('home')};
-  let kids=[],fams=[],books={},links=[],recs=[],tab='kids',q='';
+  let kids=[],fams=[],books={},links=[],recs=[],cheers=[],tab='kids',q='',sortBy='month';
   const tabs=app.querySelectorAll('.tabs button');
   tabs.forEach(t=>t.onclick=()=>{tab=t.dataset.t;tabs.forEach(x=>x.setAttribute('aria-selected',x===t));paint(true)});
   const subs={};
@@ -2621,6 +2648,7 @@ function admin(){
   S.unsubs.push(()=>Object.values(subs).forEach(u=>u()));
   S.unsubs.push(S.db.collection('links').onSnapshot(snap=>{links=snap.docs.map(d=>({id:d.id,...d.data()}));paint()},()=>{}));
   S.unsubs.push(S.db.collection('recs').onSnapshot(snap=>{recs=snap.docs.map(d=>({id:d.id,...d.data()}));paint()},()=>{}));
+  S.unsubs.push(S.db.collection('cheers').onSnapshot(snap=>{cheers=snap.docs.map(d=>({id:d.id,...d.data()}))},()=>{}));
   S.unsubs.push(S.db.collection('families').onSnapshot(snap=>{fams=snap.docs.map(d=>({id:d.id,...d.data()}));paint()},()=>{}));
   let pT;function paint(full){clearTimeout(pT);pT=setTimeout(()=>draw(full),80)}
   function draw(full){
@@ -2631,6 +2659,16 @@ function admin(){
       if(full||!$('#q')){pane.innerHTML=`<input class="txt" id="q" placeholder="별명으로 찾기" value="${esc(q)}" autocomplete="off"><div id="klist" class="stack" style="gap:12px"></div>`;
         $('#q').oninput=e=>{q=e.target.value;drawKids()}}
       drawKids();
+    }else if(tab==='stats'){
+      const rows=kids.map(k=>({k,...memberStats(k,books[k.id]||[])}));
+      const COLS={name:['이름',(a,b)=>a.k.nickname.localeCompare(b.k.nickname,'ko')],month:['이번 달',(a,b)=>b.month-a.month||b.n-a.n],n:['전체',(a,b)=>b.n-a.n],last:['방문',(a,b)=>(b.k.lastLogin||'').localeCompare(a.k.lastLogin||'')]};
+      rows.sort(COLS[sortBy][1]);
+      pane.innerHTML=rows.length?`<div class="card" style="gap:8px"><p class="muted small">이름을 누르면 자세한 통계가 열려요. 맨 윗줄을 누르면 그 순서로 정렬돼요.</p>
+        <table class="sttable"><thead><tr>${Object.entries(COLS).map(([id,c])=>`<th scope="col"${id===sortBy?` aria-sort="${id==='name'?'ascending':'descending'}"`:''}><button data-sort="${id}">${c[0]}${id===sortBy?(id==='name'?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r=>`<tr><td><button data-st="${esc(r.k.id)}">${isParent(r.k)?'👨‍👩‍👧 ':''}${esc(r.k.nickname)}</button></td><td>${r.month}권</td><td>${r.n}권</td><td>${daysAgo(r.k.lastLogin)}</td></tr>`).join('')}</tbody></table>
+        <p class="muted small">‘방문’은 마지막으로 들어온 날이에요. 👨‍👩‍👧는 보호자예요.</p></div>`:'<p class="muted">아직 주민이 없어요.</p>';
+      pane.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortBy=b.dataset.sort;draw()});
+      pane.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>showStats(kids.find(k=>k.id===b.dataset.st)));
     }else if(tab==='links'){
       const nm=id=>{const k=kids.find(x=>x.id===id);return k?esc(k.nickname):'(삭제된 회원)'};
       const ls=links.slice().sort((a,b)=>(b.at||0)-(a.at||0));
@@ -2651,6 +2689,7 @@ function admin(){
       pane.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=()=>delFamily(fams.find(f=>f.id===b.dataset.fdel),kids));
     }
   }
+  const showStats=k=>k&&statsModal(k,{kids,books,links,recs,cheers});
   function drawKids(){
     const box=$('#klist');if(!box)return;
     const nq=normNick(q);
@@ -2658,12 +2697,45 @@ function admin(){
     box.innerHTML=list.length?list.map(k=>{const bs=books[k.id]||[];
       return `<div class="card"><div class="apphead">${avatar(k)}<div class="who"><b style="font-size:1.2rem">${isParent(k)?'👨‍👩‍👧 ':''}${esc(k.nickname)}</b>
           <span class="muted small">${isParent(k)?'보호자 · ':''}기록 ${bs.length}개 · 마지막 방문 ${k.lastLogin?prettyDate(k.lastLogin):'기록 없음'}${k.familyCode?` · 가족 ${esc(k.familyCode)}`:''}${(()=>{const o=links.filter(l=>l.status==='ok'&&(isParent(k)?l.parent===k.id:l.kid===k.id)).map(l=>{const x=kids.find(y=>y.id===(isParent(k)?l.kid:l.parent));return x?x.nickname:''}).filter(Boolean);return o.length?` · ${isParent(k)?'자녀':'보호자'} ${esc(o.join(', '))}`:''})()}</span></div></div>
+        <button class="btn block" data-act="stats" data-id="${esc(k.id)}">📊 통계 보기</button>
         <div class="row"><button class="btn ghost" data-act="books" data-id="${esc(k.id)}" style="flex:1;font-size:1.05rem">기록 관리</button><button class="btn ghost" data-act="pin" data-id="${esc(k.id)}" style="flex:1;font-size:1.05rem;white-space:nowrap;padding-inline:10px">비밀번호 초기화</button></div>
         <div class="row">${k.familyCode?`<button class="btn ghost" data-act="unlink" data-id="${esc(k.id)}" style="flex:1">가족 연결 해제</button>`:''}<button class="btn danger" data-act="del" data-id="${esc(k.id)}" style="flex:1">회원 삭제</button></div></div>`}).join('')
       :`<p class="muted">${q?'찾는 주민이 없어요.':'아직 주민이 없어요.'}</p>`;
     box.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const k=kids.find(x=>x.id===b.dataset.id);if(!k)return;
-      ({books:()=>manageBooks(k,()=>books[k.id]||[]),pin:()=>resetPin('kid',k),unlink:()=>unlinkKid(k),del:()=>delKid(k,books[k.id]||[])})[b.dataset.act]()});
+      ({stats:()=>showStats(k),books:()=>manageBooks(k,()=>books[k.id]||[]),pin:()=>resetPin('kid',k),unlink:()=>unlinkKid(k),del:()=>delKid(k,books[k.id]||[])})[b.dataset.act]()});
   }
+}
+function daysAgo(d){if(!d)return'없음';const n=Math.round((new Date(today()+'T00:00:00')-new Date(d+'T00:00:00'))/864e5);return n<=0?'오늘':n===1?'어제':n+'일 전'}
+function memberStats(k,bs){
+  const m=today().slice(0,7),rv=bs.map(b=>(b.feeling||'').trim().length).filter(Boolean),st=bs.filter(b=>b.stars>0);
+  return {n:bs.length,month:bs.filter(b=>(b.date||'').startsWith(m)).length,reviews:rv.length,avgLen:rv.length?Math.round(rv.reduce((a,x)=>a+x,0)/rv.length):0,maxLen:Math.max(0,...rv),
+    short:rv.filter(x=>x<30).length,avgStar:st.length?(st.reduce((a,b)=>a+b.stars,0)/st.length).toFixed(1):'-'};
+}
+function statsModal(k,{kids,books,links,recs,cheers}){
+  const bs=books[k.id]||[],ms=memberStats(k,bs),par=isParent(k);
+  // badge and 책갈피 rules read the village data from S, which is empty in admin mode: lend it this screen's copy
+  const keep=[S.cheers,S.links,S.recs];let s,got,led;
+  try{S.cheers=cheers;S.links=links;S.recs=recs;
+    const others=kids.filter(x=>x.id!==k.id).flatMap(x=>(books[x.id]||[]).filter(b=>b.shared!==false));
+    s=statsOf(bs,k,new Set(others.map(b=>normTitle(b.title))),others);got=earned(s);led=ledger(k,bs)}
+  finally{[S.cheers,S.links,S.recs]=keep}
+  const {L}=levelOf(got.length),inv=invOf(k);
+  const now=new Date(today()+'T00:00:00'),mons=[5,4,3,2,1,0].map(i=>{const d=new Date(now.getFullYear(),now.getMonth()-i,1),key=dkey(d).slice(0,7);return [d.getMonth()+1,bs.filter(b=>(b.date||'').startsWith(key)).length]});
+  const mMax=Math.max(1,...mons.map(m=>m[1]));
+  const count=f=>{const o={};bs.forEach(b=>{const v=f(b);if(v)o[v]=(o[v]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+  let gs=count(genreLabel);if(gs.length>6)gs=gs.slice(0,5).concat([['그 밖',gs.slice(5).reduce((a,g)=>a+g[1],0)]]);
+  const gMax=Math.max(1,...gs.map(g=>g[1])),fe=count(b=>b.feelEmoji).slice(0,3).map(([e,n])=>{const f=FEELS.find(x=>x[0]===e);return `${esc(e)} ${f?esc(f[1])+' ':''}${n}번`});
+  const streak=[today(),yesterday()].includes(k.lastLogin)?k.loginStreak||0:0;
+  const fam=links.filter(l=>l.status==='ok'&&(par?l.parent:l.kid)===k.id).map(l=>(kids.find(x=>x.id===(par?l.kid:l.parent))||{}).nickname).filter(Boolean);
+  const mine=recs.filter(r=>r.kid===k.id),li=(a,b)=>`<p><span>${a}</span><b>${b}</b></p>`,tile=(a,b)=>`<div><b>${a}</b><small>${b}</small></div>`;
+  openModal(`<div class="apphead">${avatar(k)}<div class="who"><b>${esc(k.nickname)}</b><span class="muted small">${par?'보호자':`${L[1]} ${esc(L[2])}`}${k.createdAt?` · ${prettyDate(dkey(new Date(+k.createdAt)))} 가입`:''}${fam.length?`<br>${par?'자녀':'보호자'} ${esc(fam.join(', '))}`:''}</span></div></div>
+    <div class="stgrid">${tile(ms.n+'권','읽은 책')}${tile(ms.month+'권','이번 달')}${tile(ms.avgStar,'평균 별점')}${tile((k.loginCount||0)+'일','방문한 날')}${tile(daysAgo(k.lastLogin),'마지막 방문')}${par?tile(s.cheersSent+'번','보낸 응원'):tile(got.length+'개','받은 배지')}</div>
+    <div class="stbox"><h3>달마다 읽은 책 (권)</h3><div class="stcols" role="img" aria-label="${mons.map(m=>`${m[0]}월 ${m[1]}권`).join(', ')}">${mons.map(m=>`<div>${m[1]}<i style="height:${Math.round(m[1]/mMax*88)}px"></i></div>`).join('')}</div><div class="stmon" aria-hidden="true">${mons.map(m=>`<span>${m[0]}월</span>`).join('')}</div></div>
+    ${gs.length?`<div class="stbox"><h3>좋아하는 장르 (권)</h3>${gs.map(([g,n])=>`<div class="stbar"><span>${esc(g)}</span><div><i style="width:${Math.round(n/gMax*80)}%"></i>${n}</div></div>`).join('')}</div>`:''}
+    <div class="stbox"><h3>감상문</h3><div class="stlist">${li('감상문을 쓴 기록',`${ms.n}개 중 ${ms.reviews}개`)}${ms.reviews?li('한 편 평균',ms.avgLen+'자')+li('가장 긴 감상문',ms.maxLen+'자')+li('30자보다 짧은 감상문',ms.short+'개'):''}${li('그림을 그린 기록',s.drawings+'개')}${li('나만 보기 기록',s.secret+'개')}${fe.length?li('자주 고른 기분',fe.join('<br>')):''}</div></div>
+    <div class="stbox"><h3>활동</h3><div class="stlist">${li('지금 이어서 방문',streak+'일째')}${li('가장 길게 이어서 방문',(k.bestLoginStreak||0)+'일')}${li('친구에게 보낸 응원',s.cheersSent+'번')}${li('받은 응원',s.cheersGot+'번')}${par?li('아이에게 추천한 책',recs.filter(r=>r.parent===k.id).length+'권')
+      :li('읽은 추천 책',`${mine.length}권 중 ${mine.filter(r=>bs.some(b=>normTitle(b.title)===normTitle(r.title))).length}권`)+li('배지',`${BADGES.length}개 중 ${got.length}개`)+li('말랑이',esc(growOf(inv.fed).g[1]))+(inv.since?li('가진 책갈피',led.bal+'개'):'')}</div></div>
+    <button class="btn ghost block" id="close">닫기</button>`,root=>{root.querySelector('#close').onclick=closeModal});
 }
 function manageBooks(k,getBooks){
   const render=root=>{
